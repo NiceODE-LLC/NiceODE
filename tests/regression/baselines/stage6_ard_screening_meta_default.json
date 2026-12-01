@@ -1,0 +1,132 @@
+{
+  "case": "stage6_ard_screening_default",
+  "config": {
+    "publication_mode": false,
+    "reuse_inner_sensitivities": true,
+    "reuse_omega_inversion": true,
+    "exact_focei": false,
+    "true_laplace": false,
+    "jax_loss": "FOCEi_Laplace_approx_neg2ll_loss_jax_iftINNER",
+    "tolerances": {
+      "method": "scipy-l-bfgs-b",
+      "gtol": 1e-05,
+      "xtol": 1e-08,
+      "ftol": 1e-10,
+      "relative_step_tol": 0.0001,
+      "initial_tr_radius": 0.1,
+      "maxiter": 3000,
+      "verbose": 2,
+      "c1": 0.0001,
+      "c2": 0.9,
+      "maxcor": 10,
+      "maxls": 30,
+      "history_length": 30,
+      "scale_params_by_grad": true,
+      "max_steps": 10000,
+      "gradient_tol": 1e-05,
+      "linear_step_tol": 1e-08,
+      "function_tol": 1e-10,
+      "exploration_radius": 0.1,
+      "optimizer_outer_gtol": 1e-05,
+      "optimizer_outer_xtol": 1e-08,
+      "outer_optimizer": "scipy-l-bfgs-b",
+      "scipy_maxiter": 3000,
+      "tol_mode": "1"
+    },
+    "ode_solver": {
+      "atol": 1e-07,
+      "rtol": 1e-07,
+      "inter_order_relaxation_factor": 3.0,
+      "enable_ivp_tol_cascade": false,
+      "max_steps": 10000,
+      "solver_type": "kvaerno5",
+      "use_adjoint_seminorm": false,
+      "use_order_partitioned_norm": true,
+      "ode_solver": "<class 'diffrax._solver.kvaerno5.Kvaerno5'>",
+      "augdyn_ode_solver": "<class 'diffrax._solver.kvaerno5.Kvaerno5'>",
+      "ode_dt0": 0.1,
+      "augdyn_ode_dt0": 0.1,
+      "ode_max_steps": 10000,
+      "augdyn_ode_max_steps": 1000000
+    },
+    "optimizer": {
+      "method": "scipy-l-bfgs-b",
+      "gtol": 1e-05,
+      "xtol": 1e-08,
+      "ftol": 1e-10,
+      "relative_step_tol": 0.0001,
+      "initial_tr_radius": 0.1,
+      "maxiter": 3000,
+      "verbose": 2,
+      "c1": 0.0001,
+      "c2": 0.9,
+      "maxcor": 10,
+      "maxls": 30,
+      "history_length": 30,
+      "scale_params_by_grad": true,
+      "max_steps": 10000,
+      "gradient_tol": 1e-05,
+      "linear_step_tol": 1e-08,
+      "function_tol": 1e-10,
+      "exploration_radius": 0.1,
+      "optimizer_outer_gtol": 1e-05,
+      "optimizer_outer_xtol": 1e-08,
+      "outer_optimizer": "scipy-l-bfgs-b",
+      "scipy_maxiter": 3000,
+      "tol_mode": "1"
+    },
+    "inner_optimizer": {
+      "gtol": 1e-06,
+      "maxiter": 150,
+      "method": "lbfgsb",
+      "inner_gtol": 1e-06
+    }
+  },
+  "final": {
+    "objective": -13.279692714445947,
+    "neg2_loglikelihood": 60.231940299550104,
+    "nit": 16,
+    "success": true
+  },
+  "final_params": {
+    "Z_true": 0.352185832751992,
+    "Z_noise1": 0.0,
+    "Z_noise2": 0.0
+  },
+  "stage6": {
+    "method": "mackay_empirical_bayes_em",
+    "ard_prune_method": "fast_sbl",
+    "param_names": [
+      "Z_true",
+      "Z_noise1",
+      "Z_noise2"
+    ],
+    "selected": [
+      true,
+      false,
+      false
+    ],
+    "pruned": [
+      false,
+      true,
+      true
+    ],
+    "ard_estimates": [
+      0.352185832751992,
+      0.0,
+      0.0
+    ],
+    "lambdas": [
+      0.027811877691174627,
+      1000000.0,
+      1000000.0
+    ],
+    "gamma_group": [
+      0.9989599298913887,
+      1.8600234585552933e-05,
+      9.202585215417614e-06
+    ],
+    "neg_log_evidence": 0.39193611825245256,
+    "em_iters": 3
+  }
+}

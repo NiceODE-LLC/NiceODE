@@ -1,0 +1,56 @@
+{
+  "name": "PK Analysis Dev Environment w/ MLflow",
+  "dockerComposeFile": [
+      "../docker-compose.runtime.yml",
+     // "../docker-compose.dev.yml" uncomment if working with local gemma 3
+  ],
+  
+  "service": "dev", // The name of your development service in the compose file
+  "workspaceFolder": "/workspaces/PK-Analysis", // Target folder inside the container
+
+   "postStartCommand": "bash .devcontainer/post-start.sh 2>&1 | tee .devcontainer/post-start.log",
+  "forwardPorts": [8000],
+  "portsAttributes": {
+      "8000": {
+          "label": "MkDocs Live Server",
+          "onAutoForward": "openPreview"
+      }
+  },
+  "remoteEnv": {
+      "PATH": "/home/vscode/.local/bin:${containerEnv:PATH}"
+  },
+  "customizations": {
+      "vscode": {
+          "extensions": [
+            // Core Python
+            "ms-python.python",
+            "ms-toolsai.jupyter",
+            "charliermarsh.ruff",
+            // Core R
+            "REditorSupport.r",
+            "RDebugger.r-debugger",
+            "REditorSupport.r-syntax",
+            // Core Julia
+            "julialang.language-julia",
+            "0h7z.vscode-julia-format",
+            // Scientific Publishing & Config
+            "quarto.quarto",
+            "tamasfe.even-better-toml",
+            // Documentation
+            "davidldawes.mkdocs"
+            
+          ],
+          "settings": {
+              // Let VS Code discover the Python interpreter from Poetry's venv
+              "python.defaultInterpreterPath": "",
+              "python.terminal.activateEnvironment": false, // Good with Poetry
+              "terminal.integrated.defaultProfile.linux": "bash",
+              "[python]": {
+                  "editor.defaultFormatter": "charliermarsh.ruff"
+              }
+          }
+      }
+  },
+  "remoteUser": "vscode", // Should match the user configured in your dev Dockerfile
+  "shutdownAction": "stopCompose" // Stops all compose services on window close
+}

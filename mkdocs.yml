@@ -1,0 +1,97 @@
+site_name: "NiceODE"
+site_description: "JAX-accelerated Nonlinear Mixed-Effects (NLME) ODE modeling and pharmacokinetic/pharmacodynamic analysis"
+site_url: https://docs.niceode.org
+repo_url: https://github.com/NiceODE-LLC/NiceODE
+repo_name: "NiceODE-LLC/NiceODE"
+
+theme:
+  name: material
+  language: en
+  palette:
+    # Palette toggle for light mode
+    - scheme: default
+      primary: indigo
+      accent: indigo
+      toggle:
+        icon: material/brightness-7
+        name: Switch to dark mode
+    # Palette toggle for dark mode
+    - scheme: slate
+      primary: indigo
+      accent: indigo
+      toggle:
+        icon: material/brightness-4
+        name: Switch to light mode
+  features:
+    - navigation.instant
+    - navigation.tracking
+    - navigation.sections
+    - navigation.top
+    - search.suggest
+    - search.highlight
+    - content.code.copy
+
+plugins:
+  - search
+  - mkdocstrings:
+      handlers:
+        python:
+          paths: ["src"]
+          options:
+            docstring_style: numpy
+            docstring_section_style: table
+            show_root_heading: true
+            show_root_toc_entry: true
+            show_source: true
+            show_symbol_type_heading: true
+            show_symbol_type_toc: true
+            show_signature_annotations: true
+            merge_init_into_class: true
+            separate_signature: true
+
+markdown_extensions:
+  - admonition
+  - pymdownx.details
+  - pymdownx.superfences
+  - pymdownx.highlight:
+      anchor_linenums: true
+      line_spans: __span
+      pygments_lang_class: true
+  - pymdownx.inlinehilite
+  - pymdownx.snippets
+  - pymdownx.arithmatex:
+      generic: true
+
+extra_javascript:
+  - javascripts/mathjax.js
+  - https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js
+
+nav:
+  - Home: index.md
+  - API Reference: reference/api.md
+
+exclude_docs: |
+  TODO_docs.md
+  manuscript/
+  adjoint_seminorms_and_curvature_hazards_in_nlme.md
+  bilevel_hypergradient_optimizer_hardening_and_evolution.md
+  compartmental_model_solvers_and_optimizers_configuration.md
+  confidence_intervals_and_asymptotic_inference.md
+  covariate_selection_philosophy_mackay_ard_vs_l1_l2_and_scm.md
+  data_modification_and_preprocessing_philosophy.md
+  data_preparation_guide.md
+  error_models_and_stratification_guide.md
+  exact_focei_approx_neg2ll_execution_trace.md
+  focei-algorithm-documentation.md
+  ivp_solver_workers_and_augmented_dynamics_architecture.md
+  jax_objective_control_flow_and_execution_architecture.md
+  meta_learning_and_hyperparameter_optimization_architecture.md
+  mlflow_telemetry_and_loss_diagnostics_guide.md
+  nlmixr2_vs_niceode_architectural_comparison.md
+  numerical_stability_and_hardening_architecture.md
+  optimistix_cauchy_stopping_and_inner_mode_polish_analysis.md
+  optimizer_geometry_and_tolerance_conflict_in_meta_learning.md
+  parameter-budget-nlme.md
+  parameterization_and_random_effects_conventions.md
+  sensitivity_order_specification_and_solver_dispatch_api.md
+  tolerance_justification_and_design_rationale.md

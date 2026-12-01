@@ -1,0 +1,131 @@
+#version: '3.8'
+
+networks:
+  pk-net:
+    driver: bridge
+    enable_ipv6: false
+    driver_opts:
+      com.docker.network.driver.mtu: "1400"
+
+services:
+  db:
+    image: postgres:15
+    container_name: pk_analysis_mlflow_db
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    env_file:
+      - .env
+    restart: unless-stopped
+    networks:
+      - pk-net
+    healthcheck:
+      # Use $$ so the container evaluates this, preventing host-parsing errors
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  mlflow-server:
+    image: ${MLFLOW_IMAGE_TAG:-kelleyjbrady/mlflow-postgres:latest}
+    container_name: pk_analysis_mlflow_server
+    depends_on:
+      db:
+        condition: service_healthy
+    env_file:
+      - .env
+    ports:
+      - "127.0.0.1:${MLFLOW_HOST_PORT:-5001}:5000"
+    volumes:
+      - mlflow_artifacts:/mlflow/artifacts
+    command: >
+      sh -c "mlflow server
+      --backend-store-uri postgresql+psycopg2://$$POSTGRES_USER:$$POSTGRES_PASSWORD@$$DB_HOST:$$DB_PORT/$$POSTGRES_DB
+      --default-artifact-root file:/mlflow/artifacts
+      --host 0.0.0.0
+      --port 5000
+      --allowed-hosts 'mlflow-server:5000,localhost:*,127.0.0.1:*'"
+    restart: unless-stopped
+    networks:
+      - pk-net
+    
+  # Uncomment this block if using a local gemma 3 llm sever
+  # gemma-llm:
+  #   image: ${GEMMA_IMAGE_TAG}
+  #   container_name: pk_analysis_gemma_llm
+  #   restart: unless-stopped
+  #   volumes:
+  #     - hf_cache:/cache
+  #   env_file:
+  #     - .env
+  #   deploy:
+  #     resources:
+  #       reservations:
+  #         devices:
+  #           - driver: nvidia
+  #             count: 1
+  #             capabilities: [gpu]
+  #   dns:
+  #     - 8.8.8.8
+  #     - 1.0.0.1
+  #   networks:
+  #     - pk-net
+
+  tensorboard:
+    image: ${TENSORBOARD_IMAGE_TAG:-not-used/tensorboard:latest}
+    container_name: pk_analysis_tensorboard
+    ports:
+      - "127.0.0.1:${TENSORBOARD_HOST_PORT:-8791}:8791"   # For XProf UI
+      - "127.0.0.1:${TENSORBOARD_GRPC_PORT:-50051}:50051" # gRPC port
+    volumes:
+      # Mount the identical workspace root so the logpaths match exactly
+      - .:/workspaces/PK-Analysis:cached
+    # Overwrite the default CMD to point to the shared workspace path
+    command: ["--logdir=/workspaces/PK-Analysis/logs", "--port=8791"]
+    restart: unless-stopped
+    networks:
+      - pk-net
+
+  dev:
+    image: ${DEV_IMAGE_TAG:-kelleyjbrady/cuda-py:latest}
+    container_name: pk_analysis_dev_env
+    depends_on:
+      - mlflow-server
+      #- gemma-llm
+    environment:
+      - MLFLOW_TRACKING_URI=http://mlflow-server:5000
+      #- GEMMA_API_URL=http://gemma-llm:8000
+      - R_LIBS_USER=/home/vscode/R/library 
+      - JAX_PLATFORMS=cpu
+      - JAX_ENABLE_X64=True
+      - R_PROFILE_USER=/workspaces/PK-Analysis/.Rprofile
+      - RENV_PROJECT=/workspaces/PK-Analysis
+      - RENV_PATHS_LIBRARY=/home/vscode/.renv/library
+      - RENV_CONFIG_EXTERNAL_LIBRARIES=/home/vscode/R/library
+      - R_BLAS_BACKEND=${R_BLAS_BACKEND:-netlib}
+      - LD_LIBRARY_PATH=/opt/blas/${R_BLAS_BACKEND:-netlib}:/usr/local/nvidia/lib:/usr/local/nvidia/lib64
+    volumes:
+      - .:/workspaces/PK-Analysis:cached
+      - mlflow_artifacts:/mlflow/artifacts
+      - agy_data:/home/vscode/.gemini/antigravity-cli
+    tty: true
+    stdin_open: true
+    restart: unless-stopped
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+    networks:
+      - pk-net
+
+volumes:
+  postgres_data:
+    driver: local
+  mlflow_artifacts:
+    driver: local
+  hf_cache:
+    driver: local
+  agy_data:
+    driver: local
